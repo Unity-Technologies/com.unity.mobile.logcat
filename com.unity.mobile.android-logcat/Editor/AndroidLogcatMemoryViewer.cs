@@ -269,7 +269,10 @@ namespace Unity.Android.Logcat
             if (idx < 0)
                 return "<error>";
 
-            return string.Format("{0:#.##} {1}", val, scale[idx]);
+            // Always show 3 decimals, so values keep the same width, except for bytes which are whole numbers
+            if (idx == scale.Length - 1)
+                return string.Format("{0} {1}", value, scale[idx]);
+            return string.Format("{0:0.000} {1}", val, scale[idx]);
         }
 
         private static IAndroidLogcatTaskResult QueryMemoryAsync(IAndroidLogcatTaskInput input)

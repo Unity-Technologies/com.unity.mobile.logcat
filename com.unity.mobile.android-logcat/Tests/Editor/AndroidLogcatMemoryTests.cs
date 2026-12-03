@@ -324,15 +324,18 @@ Uptime: 278194816 Realtime: 525880208
         const UInt64 kOneGigabyte = 1024 * kOneMegaByte;
         const UInt64 kOneTerabyte = 1024 * kOneGigabyte;
 
+        Assert.AreEqual("0 Bytes", AndroidLogcatMemoryViewer.UInt64ToSizeString(0));
         Assert.AreEqual("1023 Bytes", AndroidLogcatMemoryViewer.UInt64ToSizeString(1023));
-        Assert.AreEqual("1 KB", AndroidLogcatMemoryViewer.UInt64ToSizeString(kOneKiloByte));
-        Assert.AreEqual("1000 KB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneKiloByte));
-        Assert.AreEqual("1 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(kOneMegaByte));
-        Assert.AreEqual("2 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneMegaByte));
-        Assert.AreEqual("1000 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneMegaByte));
-        Assert.AreEqual("1.5 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1536 * kOneMegaByte));
-        Assert.AreEqual("2 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneGigabyte));
-        Assert.AreEqual("1000 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneGigabyte));
-        Assert.AreEqual("2 TB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneTerabyte));
+        Assert.AreEqual("1.000 KB", AndroidLogcatMemoryViewer.UInt64ToSizeString(kOneKiloByte));
+        Assert.AreEqual("1000.000 KB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneKiloByte));
+        Assert.AreEqual("1.000 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(kOneMegaByte));
+        Assert.AreEqual("2.000 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneMegaByte));
+        Assert.AreEqual("1000.000 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneMegaByte));
+        Assert.AreEqual("83.432 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString(83 * kOneMegaByte + 442 * kOneKiloByte));
+        Assert.AreEqual("85.980 MB", AndroidLogcatMemoryViewer.UInt64ToSizeString((UInt64)(85.98 * kOneMegaByte)));
+        Assert.AreEqual("1.500 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1536 * kOneMegaByte));
+        Assert.AreEqual("2.000 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneGigabyte));
+        Assert.AreEqual("1000.000 GB", AndroidLogcatMemoryViewer.UInt64ToSizeString(1000 * kOneGigabyte));
+        Assert.AreEqual("2.000 TB", AndroidLogcatMemoryViewer.UInt64ToSizeString(2 * kOneTerabyte));
     }
 }
