@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [1.5.1] - 2026-11-19
 ### Fixes & Improvements
  - Replaced the Scroll dropdown (Disabled / Scroll To End / Auto) below the message log with an Auto Scroll toggle button in the corner between the message log's scrollbars. Turning it on scrolls to the last message and keeps following new ones. Scrolling up or selecting messages with the Up and Down keys turns it off, and scrolling back to the last message turns it back on. It's also back on after clearing the messages, reconnecting, or reopening the window, and is no longer saved in the settings.
+ - Fixed the contents of the Inputs window, the Internal Log toolbar, the Tags list, and the lists in the Android Logcat settings being hidden behind their frames in Unity 7000. The tag list entries also look like they did in Unity 6 again.
 
 ## [1.5.0] - 2026-11-18
 ### Fixes & Improvements

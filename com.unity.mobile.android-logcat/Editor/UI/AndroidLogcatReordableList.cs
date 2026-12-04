@@ -226,7 +226,7 @@ namespace Unity.Android.Logcat
 
             // There's somekind of bug with layouting, ensure box height is not less then the height of button layout height
             var rc = new Rect(listrc.x, listrc.y, listrc.width, Math.Max(listrc.height, buttonsrc.height));
-            GUI.Box(new Rect(rc.x + 4, rc.y, rc.width - 4, rc.height), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(new Rect(rc.x + 4, rc.y, rc.width - 4, rc.height));
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.EndVertical();
