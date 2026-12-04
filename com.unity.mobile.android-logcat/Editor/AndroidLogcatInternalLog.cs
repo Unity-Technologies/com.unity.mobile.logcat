@@ -86,7 +86,7 @@ namespace Unity.Android.Logcat
             if (Unsupported.IsDeveloperMode())
                 DoDebuggingGUI();
             GUILayout.EndHorizontal();
-            GUI.Box(GUILayoutUtility.GetLastRect(), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(GUILayoutUtility.GetLastRect());
 
             if (ListView.OnGUI())
                 Repaint();
