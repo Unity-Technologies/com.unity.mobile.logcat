@@ -475,7 +475,10 @@ namespace Unity.Android.Logcat
 
             GUILayout.BeginHorizontal();
 
-            GUILayout.BeginVertical(GUILayout.Width(m_State.MemoryWindowWidth), GUILayout.Height(extraWindowState.Height));
+            var leftRect = EditorGUILayout.BeginVertical(GUILayout.Width(m_State.MemoryWindowWidth), GUILayout.Height(extraWindowState.Height));
+
+            // Draw frames before the contents, newer editor themes draw helpBox with an opaque background
+            GUI.Box(new Rect(leftRect.x + 4, leftRect.y, leftRect.width - 4, extraWindowState.Height - 3), GUIContent.none, EditorStyles.helpBox);
 
             GUILayout.Space(10);
             GUILayout.BeginHorizontal();
@@ -508,8 +511,6 @@ namespace Unity.Android.Logcat
                 DoDebuggingGUI();
 
             GUILayout.EndVertical();
-            var rc = GUILayoutUtility.GetLastRect();
-
 
             GUILayout.BeginVertical();
             // Note: GUILayoutUtility.GetRect must be called for Layout event always
@@ -517,6 +518,7 @@ namespace Unity.Android.Logcat
 
             size.height -= 4;
 
+            GUI.Box(new Rect(size.x, size.y, size.width + 1, size.height + 1), GUIContent.none, EditorStyles.helpBox);
 
             var history = ActiveHistory;
             if (history.Count > 0)
@@ -526,9 +528,6 @@ namespace Unity.Android.Logcat
 
             if (history.Count > 0)
                 DoSelectedStatsGUI(size, history);
-
-            GUI.Box(new Rect(rc.x + 4, size.y, rc.width - 4, size.height + 1), GUIContent.none, EditorStyles.helpBox);
-            GUI.Box(new Rect(size.x, size.y, size.width + 1, size.height + 1), GUIContent.none, EditorStyles.helpBox);
 
             if (m_ExpectedProcessFromRequest == null)
                 EditorGUI.HelpBox(size, "Select a package", MessageType.Info);
