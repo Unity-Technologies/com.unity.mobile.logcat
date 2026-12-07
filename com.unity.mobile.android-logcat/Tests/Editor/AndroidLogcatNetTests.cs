@@ -16,11 +16,17 @@ class AndroidLogcatNetTests
 #endif
     }
 
-    private UnityEditor.Compilation.Assembly GetLogcatAssembly()
+    private string[] GetLogcatSourceFiles()
     {
+#if UNITY_7000_0_OR_NEWER
+        var logcatProject = CompilationPipeline.GetProjects(ProjectTarget.Editor).FirstOrDefault(p => p.name.Equals("Unity.Mobile.AndroidLogcat.Editor"));
+        Assert.IsNotNull(logcatProject, "Failed to find Android Logcat assembly");
+        return logcatProject.sourceFileRelativePaths;
+#else
         var logcatAssembly = CompilationPipeline.GetAssemblies(AssembliesType.Editor).FirstOrDefault(a => a.name.Equals("Unity.Mobile.AndroidLogcat.Editor"));
         Assert.IsNotNull(logcatAssembly, "Failed to find Android Logcat assembly");
-        return logcatAssembly;
+        return logcatAssembly.sourceFiles;
+#endif
     }
 
     /// <summary>
@@ -31,7 +37,7 @@ class AndroidLogcatNetTests
     [Test]
     public void ValidateUsingStatements()
     {
-        var logcatAssembly = GetLogcatAssembly();
+        var logcatSourceFiles = GetLogcatSourceFiles();
         var usingStatementRegex = new Regex(@"using\s+(?<Namespace>(?<RootNamespace>[a-zA-Z]+)\.*\S*);");
 
         // Any namespace under these roots is allowed
@@ -50,7 +56,7 @@ class AndroidLogcatNetTests
         };
 
         var errors = new StringBuilder();
-        foreach (var file in logcatAssembly.sourceFiles)
+        foreach (var file in logcatSourceFiles)
         {
             var contents = File.ReadAllText(file);
             var result = usingStatementRegex.Matches(contents);
