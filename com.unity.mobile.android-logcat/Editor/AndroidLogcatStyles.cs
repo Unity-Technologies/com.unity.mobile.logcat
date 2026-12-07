@@ -60,7 +60,13 @@ namespace Unity.Android.Logcat
         public const int ktagToggleFixedWidth = 10;
         public static readonly GUIStyle tagEntryBackground = new GUIStyle("CN EntryBackodd") { fixedHeight = kTagEntryFixedHeight };
         public static readonly GUIStyle tagEntryBackgroundOdd = new GUIStyle("CN EntryBackodd") { fixedHeight = kTagEntryFixedHeight };
+#if UNITY_7000_0_OR_NEWER
+        // Not "CN EntryBackEven", since Unity 7000 draws it much darker than the frame the lists are drawn in,
+        // a subtle tint keeps the look the lists had in Unity 6
+        public static readonly GUIStyle tagEntryBackgroundEven = CreateTintStyle(EditorGUIUtility.isProSkin ? new Color(1, 1, 1, 0.03f) : new Color(0, 0, 0, 0.03f), kTagEntryFixedHeight);
+#else
         public static readonly GUIStyle tagEntryBackgroundEven = new GUIStyle("CN EntryBackEven") { fixedHeight = kTagEntryFixedHeight };
+#endif
         public static readonly GUIStyle tagEntryStyle = new GUIStyle("miniLabel") { fontSize = kTagEntryFontSize, fixedHeight = kTagEntryFixedHeight };
         public static readonly GUIStyle tagToggleStyle = new GUIStyle("toggle") { fixedWidth = ktagToggleFixedWidth, fixedHeight = kTagEntryFixedHeight };
         public static readonly GUIStyle tagButtonStyle = new GUIStyle("miniButton") { fixedHeight = kTagEntryFixedHeight };
@@ -110,6 +116,54 @@ namespace Unity.Android.Logcat
         public static Font GetFont()
         {
             return (Font)EditorGUIUtility.LoadRequired("Packages/com.unity.mobile.android-logcat/Editor/Fonts/consola.ttf");
+        }
+
+#if UNITY_7000_0_OR_NEWER
+        // Like the help box in Unity 6: a dark border and a translucent fill which slightly lightens the contents
+        static readonly Color kFrameBorder = EditorGUIUtility.isProSkin ? new Color(0, 0, 0, 0.4f) : new Color(0, 0, 0, 0.25f);
+        static readonly Color kFrameFill = EditorGUIUtility.isProSkin ? new Color(1, 1, 1, 0.04f) : new Color(1, 1, 1, 0.15f);
+
+        private static GUIStyle CreateTintStyle(Color color, float fixedHeight)
+        {
+            var texture = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
+            texture.SetPixel(0, 0, color);
+            texture.Apply();
+            var style = new GUIStyle() { fixedHeight = fixedHeight };
+            style.normal.background = texture;
+            return style;
+        }
+
+        static AndroidLogcatStyles()
+        {
+            // Unity 7000 styles have no left margin on labels and fill their whole rect, make the tag list entries look like in Unity 6:
+            // start the entries inside the list frame, and leave a gap between the toggles/buttons of neighbouring entries
+            var m = tagEntryStyle.margin;
+            tagEntryStyle.margin = new RectOffset(4, m.right, m.top, m.bottom);
+            tagToggleStyle.overflow = Shrink(tagToggleStyle.overflow, 1);
+            tagButtonStyle.overflow = Shrink(tagButtonStyle.overflow, 1);
+        }
+
+        private static RectOffset Shrink(RectOffset o, int value)
+        {
+            return new RectOffset(o.left - value, o.right - value, o.top - value, o.bottom - value);
+        }
+#endif
+
+        /// <summary>
+        /// Draws a frame around an area, call it after the area's contents are drawn.
+        /// </summary>
+        internal static void DrawFrame(Rect rc)
+        {
+#if UNITY_7000_0_OR_NEWER
+            // Unity 7000 draws helpBox with an opaque background, which would hide the contents
+            EditorGUI.DrawRect(rc, kFrameFill);
+            EditorGUI.DrawRect(new Rect(rc.x, rc.y, rc.width, 1), kFrameBorder);
+            EditorGUI.DrawRect(new Rect(rc.x, rc.yMax - 1, rc.width, 1), kFrameBorder);
+            EditorGUI.DrawRect(new Rect(rc.x, rc.y + 1, 1, rc.height - 2), kFrameBorder);
+            EditorGUI.DrawRect(new Rect(rc.xMax - 1, rc.y + 1, 1, rc.height - 2), kFrameBorder);
+#else
+            GUI.Box(rc, GUIContent.none, EditorStyles.helpBox);
+#endif
         }
 
         internal class StatusWheel

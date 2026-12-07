@@ -275,7 +275,7 @@ namespace Unity.Android.Logcat
             var rc = GUILayoutUtility.GetLastRect();
             GUILayout.Space(4);
             GUILayout.EndHorizontal();
-            GUI.Box(new Rect(rc.x + 4, rc.y, rc.width - 4, rc.height), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(new Rect(rc.x + 4, rc.y, rc.width - 4, rc.height));
             GUILayout.Space(entryMargin);
         }
 

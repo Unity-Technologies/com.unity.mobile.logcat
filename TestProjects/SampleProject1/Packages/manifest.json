@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "com.unity.ide.visualstudio": "2.0.27",
+    "com.unity.ide.visualstudio": "2.0.29",
     "com.unity.mobile.android-logcat": "file:../../../com.unity.mobile.android-logcat",
     "com.unity.package-manager-doctools": "3.14.11-preview",
-    "com.unity.test-framework": "1.6.0"
+    "com.unity.test-framework": "1.9.0"
   },
   "registry": "https://artifactory.prd.cds.internal.unity3d.com/artifactory/api/npm/upm-candidates",
   "testables": [

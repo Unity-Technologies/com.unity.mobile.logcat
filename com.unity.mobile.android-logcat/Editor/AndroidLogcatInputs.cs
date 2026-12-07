@@ -619,7 +619,7 @@ namespace Unity.Android.Logcat
             }
             GUILayout.Space(4);
             GUILayout.EndVertical();
-            GUI.Box(GUILayoutUtility.GetLastRect(), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(GUILayoutUtility.GetLastRect());
         }
 
         void DoSection(AndroidLogcatRuntimeBase runtime, IAndroidLogcatDevice device, Func<AndroidLogcatUserSettings.InputSettings, KeyResult> doSection, GUILayoutOption[] options)
@@ -627,7 +627,7 @@ namespace Unity.Android.Logcat
             GUILayout.BeginVertical(options);
             SendKeyEventIfNeeded(runtime.Dispatcher, device, doSection(runtime.UserSettings.DeviceInputSettings));
             GUILayout.EndVertical();
-            GUI.Box(GUILayoutUtility.GetLastRect(), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(GUILayoutUtility.GetLastRect());
         }
 
         bool DoDbgProcessOperations(AndroidLogcatRuntimeBase runtime, IAndroidLogcatDevice device, ProcessInformation process, float height)
@@ -688,7 +688,7 @@ namespace Unity.Android.Logcat
 
             GUILayout.Space(4);
             GUILayout.EndVertical();
-            GUI.Box(GUILayoutUtility.GetLastRect(), GUIContent.none, EditorStyles.helpBox);
+            AndroidLogcatStyles.DrawFrame(GUILayoutUtility.GetLastRect());
             return false;
         }
 
