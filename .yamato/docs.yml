@@ -8,7 +8,8 @@ build_docs:
     # Without it the CLI takes package-manager-doctools at HEAD, so its changes could break this job.
     DOCTOOLS_REVISION: stable
   commands:
-    - command: npm install -g @docs-tools/packagedocs-cli --@docs-tools:registry=https://artifactory.prd.it.unity3d.com/artifactory/api/npm/docs-tools-npm/
+    # Pinned: 8.0.0 requires DocFX 2.70.0 installed as a .NET global tool, which the image doesn't have.
+    - command: npm install -g @docs-tools/packagedocs-cli@7.0.3 --@docs-tools:registry=https://artifactory.prd.it.unity3d.com/artifactory/api/npm/docs-tools-npm/
       timeout: 20
       retries: 5
     # Without --unity-editor the CLI installs the Editor version from package.json itself.
