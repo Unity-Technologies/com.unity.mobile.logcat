@@ -171,6 +171,9 @@ namespace Unity.Android.Logcat
 
         internal State CurrentState => m_State;
 
+        /// <summary>How many times the last seek was sent again before it landed.</summary>
+        internal int SeekRetries => m_SeekRetries;
+
         /// <summary>
         /// The one place the state changes. Frame events cost a callback per decoded
         /// frame, so they are on only while a state is waiting for one.
