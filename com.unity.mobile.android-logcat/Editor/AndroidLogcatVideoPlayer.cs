@@ -336,21 +336,25 @@ namespace Unity.Android.Logcat
                         // Past the target on the way back is still where the seek started from.
                         if (target < m_SeekFrom && shown >= m_SeekFrom)
                         {
+                            // The seek has yet to land.
+                            if (shown <= m_SeekFrom + 1)
+                                break;
                             // Moving on from there means the seek was dropped, as macOS does
                             // with one sent straight after Play.
-                            if (shown > m_SeekFrom + 1 && m_SeekRetries < kMaxSeekRetries)
+                            if (m_SeekRetries < kMaxSeekRetries)
                             {
                                 m_SeekRetries++;
                                 m_SeekFrom = shown;
                                 Note($"seek to {target} dropped, sending it again");
                                 MoveTo(target);
+                                break;
                             }
-                            break;
+                            // Out of retries: pausing here beats playing on to the end.
                         }
                         // Anywhere else past it, the target went by without a frame of its
                         // own - the seek landed late, or frames were skipped. Going back for
                         // it makes this the backward case above, from here.
-                        if (m_SeekRetries < kMaxSeekRetries)
+                        else if (m_SeekRetries < kMaxSeekRetries)
                         {
                             m_SeekRetries++;
                             m_SeekFrom = shown;
