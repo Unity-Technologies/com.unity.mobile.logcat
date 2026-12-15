@@ -63,7 +63,7 @@ namespace Unity.Android.Logcat
         const float kScrollbarWidth = 16;
         // The history is only worth drawing if a few rows of it fit.
         const int kMinHistoryRows = 3;
-        // A backward seek resent this many times before giving up on it.
+        // A paused seek resent this many times before giving up on it.
         const int kMaxSeekRetries = 3;
         // A player also reads as stopped for a moment between preparing and playing.
         const double kStoppedSeconds = 0.5;
@@ -197,6 +197,10 @@ namespace Unity.Android.Logcat
             if (m_Player != null)
             {
                 m_Player.sendFrameReadyEvents = waiting;
+                // Waiting plays on in real time, and a slow Editor update would have the
+                // player skip frames to catch up - straight past the one being waited for.
+                // Playback keeps up with the clock instead.
+                m_Player.skipOnDrop = !waiting;
                 // Only playback loops. Waiting for a frame past the end would otherwise
                 // wrap around and play the whole video again to reach it.
                 m_Player.isLooping = state == State.Playing || state == State.Seeking;
@@ -327,19 +331,33 @@ namespace Unity.Android.Logcat
                     var target = m_SeekTarget;
                     if (target >= 0 && shown < target)
                         break;
-                    // Past the target on the way back is still where the seek started from.
-                    if (target >= 0 && shown > target && target < m_SeekFrom && shown >= m_SeekFrom)
+                    if (target >= 0 && shown > target)
                     {
-                        // Moving on from there means the seek was dropped, as macOS does
-                        // with one sent straight after Play.
-                        if (shown > m_SeekFrom + 1 && m_SeekRetries < kMaxSeekRetries)
+                        // Past the target on the way back is still where the seek started from.
+                        if (target < m_SeekFrom && shown >= m_SeekFrom)
+                        {
+                            // Moving on from there means the seek was dropped, as macOS does
+                            // with one sent straight after Play.
+                            if (shown > m_SeekFrom + 1 && m_SeekRetries < kMaxSeekRetries)
+                            {
+                                m_SeekRetries++;
+                                m_SeekFrom = shown;
+                                Note($"seek to {target} dropped, sending it again");
+                                MoveTo(target);
+                            }
+                            break;
+                        }
+                        // Anywhere else past it, the target went by without a frame of its
+                        // own - the seek landed late, or frames were skipped. Going back for
+                        // it makes this the backward case above, from here.
+                        if (m_SeekRetries < kMaxSeekRetries)
                         {
                             m_SeekRetries++;
                             m_SeekFrom = shown;
-                            Note($"seek to {target} dropped, sending it again");
+                            Note($"went past {target} to {shown}, seeking again");
                             MoveTo(target);
+                            break;
                         }
-                        break;
                     }
                     source.Pause();
                     SetState(State.Paused, shown == target ? $"on {shown}" : $"on {shown}, wanted {target}");
