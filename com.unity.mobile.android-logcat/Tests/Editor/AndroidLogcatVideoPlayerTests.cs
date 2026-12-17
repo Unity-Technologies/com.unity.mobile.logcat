@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Threading;
 using NUnit.Framework;
 using Unity.Android.Logcat;
 using UnityEditor;
@@ -21,6 +22,8 @@ class AndroidLogcatVideoPlayerTests
     // Decoding to the far end of a video is the slowest thing here, and well within
     // this on any machine.
     const double kTimeout = 10;
+    // Three frames at kFrameRate. The stall in UUM-165853 was two.
+    const int kStallMilliseconds = 100;
 
     static string s_Folder;
     static string s_VideoPath;
@@ -193,11 +196,39 @@ class AndroidLogcatVideoPlayerTests
         yield return Open();
 
         for (var i = 1; i < kFrameCount; i++)
-        {
-            m_Player.Step(1);
-            yield return WaitForPaused($"stepping forward to {i}");
-            Assert.AreEqual(i, m_Player.Frame, Describe());
-        }
+            yield return StepForwardTo(i);
+    }
+
+    /// <summary>
+    /// A step plays until its frame is in, and a slow Editor update lets the player's
+    /// clock run several frames on meanwhile. Catching up must not skip the frame being
+    /// stepped to. Near the end, where UUM-165853 was seen.
+    /// </summary>
+    [UnityTest]
+    public IEnumerator StepsThroughEveryFrameWhileTheEditorStalls()
+    {
+        yield return Open();
+
+        const long from = kFrameCount - 11;
+        m_Player.SeekTo(from);
+        yield return WaitForPaused($"the seek to {from}");
+        Assert.AreEqual(from, m_Player.Frame, Describe());
+
+        for (var i = from + 1; i < kFrameCount; i++)
+            yield return StepForwardTo(i, kStallMilliseconds);
+    }
+
+    /// <summary>
+    /// One step forward, which has to land on <paramref name="frame"/> straight away:
+    /// a seek sent again means the frame went by first, which only happened to be put
+    /// right.
+    /// </summary>
+    IEnumerator StepForwardTo(long frame, int stallMilliseconds = 0)
+    {
+        m_Player.Step(1);
+        yield return WaitFor($"stepping forward to {frame}", () => m_Player.CurrentState == State.Paused, stallMilliseconds);
+        Assert.AreEqual(frame, m_Player.Frame, Describe());
+        Assert.AreEqual(0, m_Player.SeekRetries, $"The step to {frame} only landed after seeking again.\n{Describe()}");
     }
 
     [UnityTest]
@@ -491,9 +522,10 @@ class AndroidLogcatVideoPlayerTests
 
     /// <summary>
     /// The player only moves on when the player loop runs, which in edit mode is not
-    /// every Editor update unless asked for.
+    /// every Editor update unless asked for. <paramref name="stallMilliseconds"/> holds
+    /// up each update by that long, as a busy Editor would.
     /// </summary>
-    IEnumerator WaitFor(string what, Func<bool> done)
+    IEnumerator WaitFor(string what, Func<bool> done, int stallMilliseconds = 0)
     {
         var start = EditorApplication.timeSinceStartup;
         while (!done())
@@ -502,6 +534,8 @@ class AndroidLogcatVideoPlayerTests
                 Assert.Fail($"The player failed while waiting for {what}: {m_Player.Error}\n{Describe()}");
             if (EditorApplication.timeSinceStartup - start > kTimeout)
                 Assert.Fail($"Timed out after {kTimeout} s waiting for {what}.\n{Describe()}");
+            if (stallMilliseconds > 0)
+                Thread.Sleep(stallMilliseconds);
             EditorApplication.QueuePlayerLoopUpdate();
             yield return null;
         }
