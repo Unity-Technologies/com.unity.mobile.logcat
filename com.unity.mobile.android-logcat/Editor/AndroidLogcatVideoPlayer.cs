@@ -200,10 +200,12 @@ namespace Unity.Android.Logcat
             if (m_Player != null)
             {
                 m_Player.sendFrameReadyEvents = waiting;
-                // Waiting plays on in real time, and a slow Editor update would have the
-                // player skip frames to catch up - straight past the one being waited for.
-                // Playback keeps up with the clock instead.
-                m_Player.skipOnDrop = !waiting;
+                // A paused seek plays on in real time, and a slow Editor update would have
+                // the player skip frames to catch up - straight past the one being waited
+                // for. Playback keeps up with the clock instead. Not while opening: only
+                // frame 0 is waited for there, and without skipping it can arrive before
+                // the video is prepared, with no frame count or texture yet.
+                m_Player.skipOnDrop = state != State.SeekingToPause;
                 // Only playback loops. Waiting for a frame past the end would otherwise
                 // wrap around and play the whole video again to reach it.
                 m_Player.isLooping = state == State.Playing || state == State.Seeking;
